@@ -34,8 +34,7 @@ void randomCentroids(int k, int num_points, int seed)
 }
 
 //  2nd Step: Map each point to it's nearest centroid. 
-static double squaredDistance(const std::vector<double>& a,
-                              const std::vector<double>& b, int dim)
+static double squaredDistance(const std::vector<double>& a, const std::vector<double>& b, int dim)
 {
     double s = 0;
     for (int i = 0; i < dim; i++) {

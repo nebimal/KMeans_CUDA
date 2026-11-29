@@ -1,4 +1,13 @@
 #include "argparse.hpp"
+#include <getopt.h>
+#include <stdlib.h>
+#include <iostream>
+#include <vector>
+
+#define OPT_USE_CPU    1000
+#define OPT_USE_CUDA   1001
+#define OPT_USE_SHMEM  1002
+#define OPT_USE_THRUST 1003
 
 void get_opts(int argc,
               char **argv,
@@ -14,6 +23,10 @@ void get_opts(int argc,
         std::cout << "\t-t <double> Threshold for the Convergence Test" << std::endl;
         std::cout << "\t-c <flag> Output the Centroids of all Clusters if \"-c\" is Specified" << std::endl;
         std::cout << "\t-s <int> Seed for rand()" << std::endl;
+        std::cout << "\t--use_cpu    Run the sequential CPU version (default)" << std::endl;
+        std::cout << "\t--use_cuda   Run the basic CUDA version" << std::endl;
+        std::cout << "\t--use_shmem  Run the CUDA shared-memory version" << std::endl;
+        std::cout << "\t--use_thrust Run the Thrust version" << std::endl;
         exit(0);
     }
         
@@ -21,6 +34,7 @@ void get_opts(int argc,
     bool has_m = false, has_t = false, has_s = false;
     
     opts->flag = false;
+    opts->implementation = IMPL_SEQ;   // sequential unless a --use_* flag says otherwise
 
     struct option l_opts[] = {
         {"num_clusters",     required_argument, NULL, 'k'},
@@ -30,6 +44,10 @@ void get_opts(int argc,
         {"threshold",        required_argument, NULL, 't'},
         {"seed",             required_argument, NULL, 's'},
         {"flag",             no_argument,       NULL, 'c'},
+        {"use_cpu",          no_argument,       NULL, OPT_USE_CPU},
+        {"use_cuda",         no_argument,       NULL, OPT_USE_CUDA},
+        {"use_shmem",        no_argument,       NULL, OPT_USE_SHMEM},
+        {"use_thrust",       no_argument,       NULL, OPT_USE_THRUST},
         { NULL,              0,                 NULL,  0 }
     };
 
@@ -67,8 +85,24 @@ void get_opts(int argc,
             opts->seed = atoi((char *)optarg);
             has_s = true;
             break;
+        case OPT_USE_CPU:
+            opts->implementation = IMPL_SEQ;
+            break;
+        case OPT_USE_CUDA:
+            opts->implementation = IMPL_CUDA;
+            break;
+        case OPT_USE_SHMEM:
+            opts->implementation = IMPL_SHMEM;
+            break;
+        case OPT_USE_THRUST:
+            opts->implementation = IMPL_THRUST;
+            break;
         case ':':
             std::cerr << argv[0] << ": option -" << (char)optopt << " requires an argument." << std::endl;
+            exit(1);
+        case '?':
+            // Catches typos like --use-cuda instead of silently running the wrong version
+            std::cerr << argv[0] << ": unknown option " << argv[optind - 1] << std::endl;
             exit(1);
         }
     }

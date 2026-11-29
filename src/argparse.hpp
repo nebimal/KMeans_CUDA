@@ -1,10 +1,12 @@
 #ifndef _ARGPARSE_HPP
 #define _ARGPARSE_HPP
 
-#include <getopt.h>
-#include <stdlib.h>
-#include <iostream>
-#include <vector>
+enum impl_t {
+    IMPL_SEQ    = 0,   // --use_cpu    (default)
+    IMPL_CUDA   = 1,   // --use_cuda
+    IMPL_SHMEM  = 2,   // --use_shmem
+    IMPL_THRUST = 3    // --use_thrust
+};
 
 struct options_t {
     int     num_cluster;
@@ -14,6 +16,7 @@ struct options_t {
     double  threshold;
     bool    flag;
     int     seed;
+    int     implementation;   // one of impl_t
 };
 
 void get_opts(int argc, char **argv, struct options_t *opts);

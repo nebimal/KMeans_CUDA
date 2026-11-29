@@ -6,7 +6,7 @@
 
 using namespace std;
 
-std::vector<std::vector<double>> points;
+vector<std::vector<double>> points;
 
 int main(int argc, char **argv){
 
@@ -14,5 +14,19 @@ int main(int argc, char **argv){
     get_opts(argc, argv, &opts);
     read_file(opts.input_filename, &points);
 
-    kmeans(&opts);
+    // Pick which implementation to run (set by --use_cpu / --use_cuda / ...)
+    switch (opts.implementation) {
+    case IMPL_CUDA:
+        kmeans_cuda(&opts);     // basic CUDA version (kmeans_kernel.cu)
+        break;
+    case IMPL_SHMEM:
+    case IMPL_THRUST:
+        cerr << "This implementation is not written yet." << std::endl;
+        return 1;
+    case IMPL_SEQ:
+    default:
+        kmeans(&opts);          // sequential CPU version (kmeans.cpp)
+        break;
+    }
+    return 0;
 }
