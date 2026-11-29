@@ -20,6 +20,8 @@ int main(int argc, char **argv){
         kmeans_cuda(&opts);     // basic CUDA version (kmeans_kernel.cu)
         break;
     case IMPL_SHMEM:
+        kmeans_cuda(&opts);     // shared-memory version (kmeans_kernel.cu)
+        break;
     case IMPL_THRUST:
         cerr << "This implementation is not written yet." << std::endl;
         return 1;
