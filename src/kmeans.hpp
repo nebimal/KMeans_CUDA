@@ -10,6 +10,7 @@ double euclideanDistance(std::vector<double>& point, std::vector<double>& centro
 void centroidsMean(int dims, int k);
 void kmeans(struct options_t* opts);
 void kmeans_cuda(struct options_t* opts);           // defined in kmeans_kernel.cu
+void kmeans_thrust(struct options_t* opts);         // defined in kmeans_thrust.cu
 
 extern std::vector<std::vector<double>> centroids;   
 extern std::vector<int> centroidAssigner;           

@@ -1,11 +1,8 @@
 #include "kmeans.hpp"
 #include "argparse.hpp"
 #include "operators.hpp"
-#include <cmath>
-#include <chrono>
 #include <cstdio>
 #include <cstdlib>
-#include <cuda.h>
 #include <cuda_runtime.h>
 
 #define THREADS_PER_BLOCK 256
